@@ -1,5 +1,3 @@
-/* eslint-env node */
-
 // Colours are CSS variables (see src/assets/main.scss) so one set of classes
 // works for both the light and the dark theme.
 const themeColor = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
