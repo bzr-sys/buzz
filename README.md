@@ -2,7 +2,7 @@
 
 A small microblogging app (think a minimal Twitter), built as a [Bazaar](https://bzr.dev) example app. There is no app backend: each user's posts live in their own Bazaar database and are made publicly readable through Bazaar permissions.
 
-**Live app: https://buzz.bzr.dev/**
+**Live app: https://buzz.bzr-apps.dev/**
 
 ## Features
 
@@ -71,6 +71,6 @@ Notes:
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/build_buzz.yml`. It builds the app with the production Bazaar app ID (`VITE_APP_ID`) and publishes `dist/` to GitHub Pages at https://buzz.bzr.dev/.
+Every push to `main` runs `.github/workflows/build_buzz.yml`. It builds the app with the production Bazaar app ID (`VITE_APP_ID`) and publishes `dist/` to GitHub Pages at https://buzz.bzr-apps.dev/.
 
 The Pages path is set by `base` in `vite.config.ts`. If you deploy somewhere else, change `base`, and register the new URL as a redirect URI for the app in the [Bazaar dashboard](https://cloud.bzr.dev).
