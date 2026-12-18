@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { useFindPeople, useUiStore } from "@/stores/ui";
+import { useNotificationsStore } from "@/stores/notifications";
 import type { IconName } from "@/types";
 import AppIcon from "./AppIcon.vue";
 
 const uiStore = useUiStore();
 const findPeople = useFindPeople();
+const notifications = useNotificationsStore();
 
 const links: { to: string; label: string; icon: IconName }[] = [
   { to: "home", label: "Home", icon: "home" },
+  { to: "notifications", label: "Alerts", icon: "bell" },
   { to: "profile", label: "Profile", icon: "user" },
   { to: "following", label: "Following", icon: "users" },
 ];
@@ -26,7 +29,7 @@ const links: { to: string; label: string; icon: IconName }[] = [
     </button>
     <nav
       aria-label="Main"
-      class="fixed inset-x-0 bottom-0 z-20 grid h-[72px] grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      class="fixed inset-x-0 bottom-0 z-20 grid h-[72px] grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <RouterLink
         v-slot="{ href, navigate, isExactActive }"
@@ -72,7 +75,20 @@ const links: { to: string; label: string; icon: IconName }[] = [
           "
           @click="navigate"
         >
-          <AppIcon :name="link.icon" />{{ link.label }}
+          <span class="relative">
+            <AppIcon :name="link.icon" />
+            <span
+              v-if="link.to === 'notifications' && notifications.unread"
+              aria-hidden="true"
+              class="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-honey px-1 text-[11px] font-extrabold text-on-honey"
+              >{{ notifications.unread }}</span
+            > </span
+          >{{ link.label
+          }}<span
+            v-if="link.to === 'notifications' && notifications.unread"
+            class="sr-only"
+            >, {{ notifications.unread }} new</span
+          >
         </a>
       </RouterLink>
     </nav>

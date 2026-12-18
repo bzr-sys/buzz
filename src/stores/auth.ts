@@ -5,6 +5,7 @@ import { bzr } from "@/bazaar";
 import { useDefaultBlogStore } from "./defaultBlog";
 import { useSubscriptionsStore } from "./subscriptions";
 import { usePushStore } from "./push";
+import { useNotificationsStore } from "./notifications";
 import type { User } from "@bzr/bazaar";
 
 // Where to go after logging in. Kept in sessionStorage as well as the URL
@@ -60,6 +61,7 @@ export const useAuthStore = defineStore("auth", () => {
         authenticated.value = true;
         loggingIn.value = false;
         usePushStore().check().catch(console.error);
+        useNotificationsStore().start().catch(console.error);
       } catch (e: unknown) {
         console.error("Error during auto signin", e);
       }
