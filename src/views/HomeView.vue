@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { useDefaultBlogStore } from "@/stores/defaultBlog";
 import { useSubscriptionsStore } from "@/stores/subscriptions";
+import { usePushStore } from "@/stores/push";
 import AppIcon from "@/components/AppIcon.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import FindPeopleButton from "@/components/FindPeopleButton.vue";
@@ -14,6 +15,7 @@ import PostComposer from "@/components/PostComposer.vue";
 const authStore = useAuthStore();
 const defaultBlogStore = useDefaultBlogStore();
 const subscriptionsStore = useSubscriptionsStore();
+const push = usePushStore();
 
 const newCount = computed(
   () =>
@@ -55,6 +57,40 @@ onBeforeUnmount(() => {
       <PostComposer />
     </div>
 
+    <div
+      v-if="
+        push.supported &&
+        push.enabled === false &&
+        !push.dismissed &&
+        subscriptionsStore.followCount > 0
+      "
+      class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+    >
+      <span class="text-sm"
+        >Get a notification when people you follow post, also with Buzz
+        closed.</span
+      >
+      <span v-if="push.error" class="text-sm text-danger" role="alert">{{
+        push.error
+      }}</span>
+      <span class="flex gap-2">
+        <button
+          type="button"
+          class="min-h-10 rounded-full bg-honey px-4 text-[13px] font-extrabold text-on-honey hover:brightness-95 disabled:opacity-70"
+          :disabled="push.busy"
+          @click="push.enable()"
+        >
+          Turn on notifications
+        </button>
+        <button
+          type="button"
+          class="min-h-10 rounded-full px-4 text-[13px] font-bold text-muted hover:bg-subtle"
+          @click="push.dismiss()"
+        >
+          Not now
+        </button>
+      </span>
+    </div>
     <div
       v-if="newCount > 0 && scrolledDown"
       class="sticky top-[68px] z-10 flex justify-center md:top-4"

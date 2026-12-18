@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from "@/stores/auth";
+import { useNotificationsStore } from "@/stores/notifications";
 import { useFindPeople, useUiStore } from "@/stores/ui";
 import type { IconName } from "@/types";
 import AppIcon from "./AppIcon.vue";
@@ -9,9 +10,11 @@ import UserAvatar from "./UserAvatar.vue";
 const authStore = useAuthStore();
 const uiStore = useUiStore();
 const findPeople = useFindPeople();
+const notifications = useNotificationsStore();
 
 const links: { to: string; label: string; icon: IconName }[] = [
   { to: "home", label: "Home", icon: "home" },
+  { to: "notifications", label: "Notifications", icon: "bell" },
   { to: "profile", label: "Profile", icon: "user" },
   { to: "following", label: "Following", icon: "users" },
 ];
@@ -51,8 +54,21 @@ const links: { to: string; label: string; icon: IconName }[] = [
             "
             @click="navigate"
           >
-            <AppIcon :name="link.icon" />
+            <span class="relative">
+              <AppIcon :name="link.icon" />
+              <span
+                v-if="link.to === 'notifications' && notifications.unread"
+                aria-hidden="true"
+                class="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-honey px-1 text-[11px] font-extrabold text-on-honey"
+                >{{ notifications.unread }}</span
+              >
+            </span>
             <span class="sr-only lg:not-sr-only">{{ link.label }}</span>
+            <span
+              v-if="link.to === 'notifications' && notifications.unread"
+              class="sr-only"
+              >, {{ notifications.unread }} new</span
+            >
           </a>
         </RouterLink>
         <button
