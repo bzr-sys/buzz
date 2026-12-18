@@ -10,17 +10,20 @@ A small microblogging app (think a minimal Twitter), built as a [Bazaar](https:/
 - Post short updates from your **Profile** ("What's buzzing?")
 - Follow other Bazaar users, from the **Following** page or from their profile at `#/u/<handle>`
 - Read posts from everyone you follow in your **Feed**, updated live
+- Get a notification when someone you follow posts, also with Buzz closed (turn it on per device)
 
 ## How it uses Bazaar
 
-| Bazaar feature                | Used for                                                                                       |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| Collections (`default_blog`)  | Your posts, stored in your own database                                                        |
-| Permissions                   | When `default_blog` is first created, the app grants read access to anyone (`GranteeType.ANY`) |
-| Collections (`subscriptions`) | The user IDs you follow, private to you                                                        |
-| Contexts                      | Reads another user's `default_blog` from their database                                        |
-| Subscriptions                 | Live updates for your feed and your own posts                                                  |
-| Social API                    | Look up users by handle and pick people to follow with the user search popup                   |
+| Bazaar feature                | Used for                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| Collections (`default_blog`)  | Your posts, stored in your own database                                                          |
+| Permissions                   | When `default_blog` is first created, the app grants read access to anyone (`GranteeType.ANY`)   |
+| Collections (`subscriptions`) | The user IDs you follow, private to you                                                          |
+| Collections (`followers`)     | Who follows you: each follower adds and removes only their own entry (`filter: { id: "$user" }`) |
+| Notifications and push        | A new post notifies your followers; `public/sw.js` shows it where they turned push on            |
+| Contexts                      | Reads another user's `default_blog` from their database                                          |
+| Subscriptions                 | Live updates for your feed and your own posts                                                    |
+| Social API                    | Look up users by handle and pick people to follow with the user search popup                     |
 
 The Bazaar setup is in `src/bazaar.ts`, and the data logic is in `src/stores/defaultBlog.ts` and `src/stores/subscriptions.ts`.
 

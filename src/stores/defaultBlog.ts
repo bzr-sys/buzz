@@ -11,11 +11,17 @@ import {
   BazaarError,
   ErrorTypes,
   type BazaarContext,
+  type Doc,
+  type User,
 } from "@bzr/bazaar";
 import type { Post } from "@/types";
 import { toDate } from "@/utils/time";
+import { useAuthStore } from "./auth";
 
 export const DEFAULT_BLOG_COLLECTION_NAME = "default_blog";
+// Who follows you, so a new post can notify them. A doc's id is the follower's
+// user id; each follower adds and removes only their own.
+export const FOLLOWERS_COLLECTION_NAME = "followers";
 
 export function newestFirst<T extends Pick<Post, "ts">>(a: T, b: T) {
   return toDate(b.ts).getTime() - toDate(a.ts).getTime();
@@ -46,7 +52,26 @@ export const useDefaultBlogStore = defineStore("defaultBlog", () => {
   });
   let defaultBlogU = undefined as (() => Promise<string>) | undefined;
 
+  const followersC = bzr.collection<Doc>(FOLLOWERS_COLLECTION_NAME, {
+    onCreate: async () => {
+      await bzr.permissions.create({
+        collectionName: FOLLOWERS_COLLECTION_NAME,
+        granteeType: GranteeType.ANY,
+        types: [
+          PermissionType.READ,
+          PermissionType.INSERT,
+          PermissionType.DELETE,
+        ],
+        filter: { id: "$user" },
+      });
+    },
+  });
+
   async function sync(): Promise<void> {
+    // Creates the followers collection, so people can sign up for your posts
+    await followersC
+      .getAll({ id: "" })
+      .catch((err) => console.log("Cannot set up followers:", err));
     if (!defaultBlogU) {
       defaultBlog.value = [];
       defaultBlogU = await defaultBlogC.subscribeAll(
@@ -54,6 +79,21 @@ export const useDefaultBlogStore = defineStore("defaultBlog", () => {
         arrayMirrorSubscribeListener(defaultBlog.value),
       );
     }
+  }
+
+  /** Notifies everyone who follows you; their devices show it if they turned push on */
+  async function notifyFollowers(me: User, text: string) {
+    const followers = await followersC.getAll();
+    const message = text.length > 250 ? `${text.slice(0, 249)}…` : text;
+    // The router uses the hash
+    const path = `${import.meta.env.BASE_URL}#/u/${me.handle}`;
+    await Promise.allSettled(
+      followers
+        .filter((f) => f.id !== me.id)
+        .map((f) =>
+          bzr.notifications.create({ recipientId: f.id, message, path }),
+        ),
+    );
   }
 
   /** Posts to your public blog. Returns false if it failed. */
@@ -64,6 +104,9 @@ export const useDefaultBlogStore = defineStore("defaultBlog", () => {
     }
     try {
       await defaultBlogC.insertOne({ text: trimmed, ts: new Date() });
+      notifyFollowers(useAuthStore().user, trimmed).catch((err) =>
+        console.log("Cannot notify followers:", err),
+      );
       return true;
     } catch (err) {
       console.log("Cannot post to default blog:", err);
