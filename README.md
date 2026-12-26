@@ -36,13 +36,13 @@ Vue 3, Vite, Pinia, Vue Router (hash history), Tailwind CSS, and the [`@bzr/baza
 
 You need Node.js 24 or newer (required by the mock server) and pnpm 9 (`npm install -g pnpm@9`, or `corepack enable`).
 
-In development the app talks to a local Bazaar mock server on `http://localhost:3377` instead of the real service (see `src/bazaar.ts`). The mock is installed as a dev dependency ([`@bzr/bazaar-mock`](https://www.npmjs.com/package/@bzr/bazaar-mock)).
+In development the app talks to a local Bazaar mock server on `http://localhost:3377` instead of the real service (see `src/bazaar.ts`). The mock comes with the Bazaar CLI, a dev dependency ([`@bzr/bazaar-cli`](https://www.npmjs.com/package/@bzr/bazaar-cli)).
 
 ```sh
 pnpm install
 
 # Terminal 1: start the mock server and register the app's dev URL
-pnpm exec bzr -u http://localhost:5173/
+pnpm exec bzr mock -u http://localhost:5173/
 
 # Terminal 2: start the app against the mock app ID "test"
 VITE_APP_ID=test pnpm dev
@@ -59,8 +59,8 @@ To try following, open a second browser profile or a private window, sign up wit
 Notes:
 
 - The mock keeps its data in memory, so restarting it wipes all users and posts.
-- The redirect URL has to match exactly. If Vite starts on a port other than 5173, restart the mock with that URL (`pnpm exec bzr -u http://localhost:<port>/`).
-- `pnpm exec bzr -h` lists the other mock options (app ID, port, extra redirect URIs).
+- The redirect URL has to match exactly. If Vite starts on a port other than 5173, restart the mock with that URL (`pnpm exec bzr mock -u http://localhost:<port>/`).
+- `pnpm exec bzr mock -h` lists the other mock options (app ID, port, extra redirect URIs).
 
 ### Scripts
 
