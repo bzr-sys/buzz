@@ -47,6 +47,9 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 22 });
     <template v-else-if="name === 'arrow-up'">
       <path d="M12 19V5M5 12l7-7 7 7" />
     </template>
+    <template v-else-if="name === 'bell'">
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" />
+    </template>
     <template v-else-if="name === 'logout'">
       <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" />
     </template>

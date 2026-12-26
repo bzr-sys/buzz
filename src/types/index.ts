@@ -22,4 +22,5 @@ export type IconName =
   | "plus"
   | "globe"
   | "arrow-up"
-  | "logout";
+  | "logout"
+  | "bell";

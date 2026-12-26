@@ -5,6 +5,7 @@ import { arrayMirrorSubscribeListener, type Doc, type User } from "@bzr/bazaar";
 import { bzr } from "@/bazaar";
 import {
   DEFAULT_BLOG_COLLECTION_NAME,
+  FOLLOWERS_COLLECTION_NAME,
   newestFirst,
   useDefaultBlogStore,
 } from "./defaultBlog";
@@ -93,6 +94,12 @@ export const useSubscriptionsStore = defineStore("subscriptions", () => {
 
     try {
       const ctx = await bzr.createContext({ ownerId: userId });
+      // Sign up for their new posts. Already in, or they haven't opened this
+      // version of Buzz yet: then at the next start
+      ctx
+        .collection<Doc>(FOLLOWERS_COLLECTION_NAME)
+        .insertOne({ id: myId() })
+        .catch(() => {});
       const blogC = ctx.collection<Post>(DEFAULT_BLOG_COLLECTION_NAME);
       blogData.value[userId] = [];
       await blogC.subscribeAll(
@@ -151,6 +158,12 @@ export const useSubscriptionsStore = defineStore("subscriptions", () => {
   async function unsubscribe(userId: string): Promise<boolean> {
     try {
       await subscriptionsC.deleteOne(userId);
+      const ctx = await bzr.createContext({ ownerId: userId });
+      await ctx
+        .collection<Doc>(FOLLOWERS_COLLECTION_NAME)
+        .deleteOne(myId())
+        .catch(() => {});
+      await ctx.close();
       return true;
     } catch (err) {
       console.log("Cannot unsubscribe:", err);

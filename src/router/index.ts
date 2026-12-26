@@ -4,6 +4,7 @@ import HomeView from "@/views/HomeView.vue";
 import ProfileView from "@/views/ProfileView.vue";
 import FollowingView from "@/views/FollowingView.vue";
 import UserView from "@/views/UserView.vue";
+import NotificationsView from "@/views/NotificationsView.vue";
 
 import { bzr } from "@/bazaar";
 
@@ -35,6 +36,12 @@ const router = createRouter({
       name: "following",
       component: FollowingView,
       meta: { title: "Following", requiresAuth: true },
+    },
+    {
+      path: "/notifications",
+      name: "notifications",
+      component: NotificationsView,
+      meta: { title: "Notifications", requiresAuth: true },
     },
     {
       // Public profile; the view itself asks logged-out visitors to log in
